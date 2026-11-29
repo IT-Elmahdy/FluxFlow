@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FluxFlow – Project Plan &amp; Blueprint</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --panel: rgba(30, 41, 59, 0.55);
+    --border: rgba(148, 163, 184, 0.15);
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #60a5fa;
+    --accent-2: #a78bfa;
+    --ok: #34d399;
+    --warn: #fbbf24;
+    --todo: #94a3b8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.6;
+    color: var(--text);
+    background:
+      radial-gradient(900px 500px at 10% -10%, rgba(96,165,250,.18), transparent 60%),
+      radial-gradient(800px 500px at 110% 10%, rgba(167,139,250,.16), transparent 60%),
+      var(--bg);
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 48px 24px 96px; }
+  header.hero {
+    background: var(--panel);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: 0 20px 50px -20px rgba(0,0,0,.5);
+  }
+  h1 { font-size: 2.4rem; margin: 0 0 4px; letter-spacing: -.02em; }
+  .tagline { color: var(--accent); font-weight: 600; margin: 0 0 12px; }
+  .lede { color: var(--muted); margin: 0; max-width: 760px; }
+  .meta { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill {
+    font-size: .8rem; padding: 4px 10px; border-radius: 999px;
+    border: 1px solid var(--border); background: rgba(15,23,42,.6); color: var(--muted);
+  }
+  nav.toc {
+    margin: 28px 0 8px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 24px;
+  }
+  nav.toc h2 { margin: 0 0 10px; font-size: 1rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  nav.toc ol { margin: 0; padding-left: 20px; columns: 2; column-gap: 32px; }
+  nav.toc a { color: var(--text); text-decoration: none; }
+  nav.toc a:hover { color: var(--accent); }
+  section {
+    margin-top: 28px;
+    background: var(--panel);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 32px;
+  }
+  section h2 { margin: 0 0 14px; font-size: 1.5rem; letter-spacing: -.01em; }
+  section h3 { margin: 22px 0 8px; font-size: 1.05rem; color: var(--accent); }
+  p { margin: 0 0 12px; }
+  ul { margin: 0 0 12px; padding-left: 20px; }
+  li { margin-bottom: 4px; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .88em; background: rgba(15,23,42,.7); border: 1px solid var(--border);
+    padding: 1px 6px; border-radius: 6px;
+  }
+  pre {
+    background: rgba(15,23,42,.8); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px; overflow-x: auto; font-size: .85rem; line-height: 1.5;
+  }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 16px; font-size: .92rem; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .card {
+    background: rgba(15,23,42,.45); border: 1px solid var(--border);
+    border-radius: 14px; padding: 18px 20px;
+  }
+  .card h4 { margin: 0 0 6px; font-size: 1rem; }
+  .card p { color: var(--muted); font-size: .92rem; margin: 0; }
+  .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0 18px; }
+  .node {
+    background: rgba(15,23,42,.7); border: 1px solid var(--border); border-radius: 12px;
+    padding: 10px 14px; font-size: .9rem; text-align: center; min-width: 150px;
+  }
+  .node small { display: block; color: var(--muted); font-size: .75rem; }
+  .arrow { color: var(--accent-2); font-weight: 700; }
+  .badge { display: inline-block; font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .b-done { background: rgba(52,211,153,.15); color: var(--ok); }
+  .b-next { background: rgba(251,191,36,.15); color: var(--warn); }
+  .b-plan { background: rgba(148,163,184,.15); color: var(--muted); }
+  .status-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+  .note {
+    border-left: 3px solid var(--warn); background: rgba(251,191,36,.07);
+    padding: 12px 16px; border-radius: 8px; color: var(--text); font-size: .92rem; margin: 12px 0;
+  }
+  .swatch { height: 64px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 12px; }
+  footer { margin-top: 40px; text-align: center; color: var(--muted); font-size: .85rem; }
+  @media (max-width: 640px) {
+    .wrap { padding: 24px 14px 64px; }
+    section, header.hero { padding: 22px; }
+    nav.toc ol { columns: 1; }
+    h1 { font-size: 1.8rem; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <h1>🌊 FluxFlow</h1>
+  <p class="tagline">Tasks that Grow, Work that Flows</p>
+  <p class="lede">A high-productivity Kanban and project management workspace that bridges high-level project strategy and granular task execution. Built on the TALL stack with a glassmorphism, desktop-app feel.</p>
+  <div class="meta">
+    <span class="pill">Laravel 13</span>
+    <span class="pill">Livewire 4</span>
+    <span class="pill">Alpine.js</span>
+    <span class="pill">Tailwind CSS 4</span>
+    <span class="pill">Flux UI 2</span>
+    <span class="pill">SortableJS</span>
+    <span class="pill">Filament 5 (admin)</span>
+    <span class="pill">MariaDB</span>
+    <span class="pill">Pest 4</span>
+    <span class="pill">Repository: a6e6s/FluxFlow</span>
+    <span class="pill">Document date: 2026-11-29</span>
+  </div>
+</header>
+
+<nav class="toc">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#vision">Vision &amp; goals</a></li>
+    <li><a href="#users">Users &amp; roles</a></li>
+    <li><a href="#features">Feature scope</a></li>
+    <li><a href="#architecture">Architecture blueprint</a></li>
+    <li><a href="#data-model">Data model</a></li>
+    <li><a href="#workflow">Status &amp; priority model</a></li>
+    <li><a href="#api">API blueprint</a></li>
+    <li><a href="#security">Security &amp; access</a></li>
+    <li><a href="#ui">UI/UX blueprint</a></li>
+    <li><a href="#design">Design details &amp; color palette</a></li>
+    <li><a href="#roadmap">Roadmap &amp; milestones</a></li>
+    <li><a href="#quality">Quality &amp; delivery</a></li>
+    <li><a href="#config">Setup &amp; configuration</a></li>
+    <li><a href="#risks">Risks, decisions &amp; open items</a></li>
+  </ol>
+</nav>
+
+<section id="vision">
+  <h2>1. Vision &amp; Goals</h2>
+  <p>FluxFlow lets individuals and small teams plan projects, break them into tasks, and move work across a Kanban board with minimal friction. The product favours speed, keyboard control, and a calm visual style.</p>
+  <h3>Goals</h3>
+  <ul>
+    <li>Fast, fluid drag-and-drop planning with optimistic UI feedback.</li>
+    <li>A single place to see what is due, what is overdue, and where effort is concentrated.</li>
+    <li>First-class API access so external tools can read and write projects and tasks.</li>
+    <li>Collaboration through task invitations, with a clear permission model.</li>
+    <li>Theme-aware, responsive interface that feels like a desktop app on wide screens.</li>
+  </ul>
+  <h3>Non-goals (current phase)</h3>
+  <ul>
+    <li>Full team and organisation management (planned next, see the roadmap).</li>
+    <li>Time tracking, billing, or Gantt charts.</li>
+    <li>Native mobile apps. The app is a mobile-first PWA instead.</li>
+  </ul>
+</section>
+
+<section id="users">
+  <h2>2. Users &amp; Roles</h2>
+  <table>
+    <thead><tr><th>Role</th><th>Who</th><th>Capabilities</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Owner</strong></td><td>User who created a project</td><td>Full control over the project, its tasks, archiving, and deletion. Can invite collaborators to tasks.</td></tr>
+      <tr><td><strong>Collaborator</strong></td><td>User added to a task (<code>task_user</code>, role <code>collaborator</code>)</td><td>Sees and works on the task. Sees owned or shared projects in the sidebar.</td></tr>
+      <tr><td><strong>Assignee</strong></td><td>User set as <code>assigned_to</code> on a task</td><td>Appears in <em>My Tasks</em>, due-soon, and recent-activity widgets.</td></tr>
+      <tr><td><strong>Invitee (guest)</strong></td><td>Email address holding a valid invitation token</td><td>Can open <code>/invitations/{token}</code> without logging in; accepts or declines after sign-up or login.</td></tr>
+      <tr><td><strong>Admin</strong></td><td>User with <code>is_admin = true</code></td><td>Access to the Filament panel at <code>/admin</code> for managing projects, tasks, and users.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="features">
+  <h2>3. Feature Scope</h2>
+  <p>Status key: <span class="badge b-done">Shipped</span> <span class="badge b-next">Next</span> <span class="badge b-plan">Planned</span></p>
+
+  <div class="grid">
+    <div class="card">
+      <h4>Smart Project Sidebar <span class="badge b-done">Shipped</span></h4>
+      <p>Drag to reorder, emoji icons and colours, progress rings, priority glow, compact icon-only mode, owned vs shared sections, and a collapsible "Vault" for archived projects.</p>
+    </div>
+    <div class="card">
+      <h4>Kanban Board <span class="badge b-done">Shipped</span></h4>
+      <p>Four columns (To Do, In Progress, Review, Done). Cross-column drag and drop with optimistic updates. Cards show priority, due state, effort points, assignees, and attachment counts.</p>
+    </div>
+    <div class="card">
+      <h4>Task Details Slide-over <span class="badge b-done">Shipped</span></h4>
+      <p>Edit without leaving the board. Rich-text description (Quill, sanitised server-side), multi-file drag-and-drop upload (10 MB per file), and an attachment grid.</p>
+    </div>
+    <div class="card">
+      <h4>Home Overview <span class="badge b-done">Shipped</span></h4>
+      <p>Summary counts by period, due-soon and upcoming deadlines, My Tasks, project progress, effort load, recent activity, and pending invitations. Widgets load lazily.</p>
+    </div>
+    <div class="card">
+      <h4>Global Search <span class="badge b-done">Shipped</span></h4>
+      <p>Cmd/Ctrl+K search across projects and tasks, grouped results with status indicators.</p>
+    </div>
+    <div class="card">
+      <h4>Task Invitations &amp; Notifications <span class="badge b-done">Shipped</span></h4>
+      <p>Email and in-app notifications for invitations. Tokenised accept or decline links. Invitations resolve automatically on login (<code>ResolveInvitationsOnAuth</code>).</p>
+    </div>
+    <div class="card">
+      <h4>REST API + API Keys <span class="badge b-done">Shipped</span></h4>
+      <p>Versioned <code>/api/v1</code> with per-user API keys generated from the user menu. Scramble generates OpenAPI docs at <code>/docs/api</code>.</p>
+    </div>
+    <div class="card">
+      <h4>Admin Panel <span class="badge b-done">Shipped</span></h4>
+      <p>Filament 5 panel at <code>/admin</code> with project, task, and user resources, a task overview widget, and an EN / عربي language switch with RTL support.</p>
+    </div>
+    <div class="card">
+      <h4>PWA &amp; Theming <span class="badge b-done">Shipped</span></h4>
+      <p>Web app manifest, service worker, install prompt, and persistent light and dark mode.</p>
+    </div>
+    <div class="card">
+      <h4>Authentication <span class="badge b-done">Shipped</span></h4>
+      <p>Fortify-based login, registration, password reset, email verification, password confirmation, and two-factor authentication with recovery codes.</p>
+    </div>
+    <div class="card">
+      <h4>Team Management <span class="badge b-next">Next</span></h4>
+      <p>Teams or workspaces with member roles, shared project ownership, and membership administration. Listed as the next update in the readme.</p>
+    </div>
+    <div class="card">
+      <h4>User Tasks &amp; Project Management <span class="badge b-next">Next</span></h4>
+      <p>Deeper per-user task and project management, building on the collaborator and assignee model. Listed as the next update in the readme.</p>
+    </div>
+  </div>
+</section>
+
+<section id="architecture">
+  <h2>4. Architecture Blueprint</h2>
+  <h3>Layers</h3>
+  <div class="flow">
+    <div class="node">Browser<small>Blade + Alpine.js + SortableJS</small></div>
+    <span class="arrow">→</span>
+    <div class="node">Livewire 4 components<small>app/Livewire/**</small></div>
+    <span class="arrow">→</span>
+    <div class="node">Action classes<small>app/Actions/**</small></div>
+    <span class="arrow">→</span>
+    <div class="node">Eloquent models<small>app/Models/**</small></div>
+    <span class="arrow">→</span>
+    <div class="node">MariaDB</div>
+  </div>
+  <div class="flow">
+    <div class="node">API client<small>X-API-Key / Bearer</small></div>
+    <span class="arrow">→</span>
+    <div class="node">Api controllers + FormRequests + Resources<small>app/Http/**</small></div>
+    <span class="arrow">→</span>
+    <div class="node">Policies + scopes<small>TaskPolicy, ProjectPolicy</small></div>
+  </div>
+
+  <h3>Key design rules</h3>
+  <ul>
+    <li><strong>Logic lives in Livewire components or Action classes</strong>; controllers stay thin. The API is the only controller-heavy area, and it is kept to one controller per resource.</li>
+    <li><strong>Query scopes</strong> encode business rules, for example <code>Task::visibleTo()</code>, <code>Task::overdue()</code>, <code>Project::active()</code>, and <code>Project::archived()</code>.</li>
+    <li><strong>Route model binding is scoped</strong>: <code>{project}</code> resolves against the user's projects, and <code>{task}</code> resolves within that project.</li>
+    <li><strong>Strict typing</strong>: PHP 8 type hints, readonly properties, enums for <code>TaskStatus</code> and <code>Priority</code>.</li>
+    <li><strong>Styling</strong>: Tailwind utility classes first. Custom CSS only when unavoidable.</li>
+  </ul>
+
+  <h3>Module map</h3>
+  <table>
+    <thead><tr><th>Area</th><th>Location</th><th>Responsibility</th></tr></thead>
+    <tbody>
+      <tr><td>Board</td><td><code>app/Livewire/KanbanBoard.php</code></td><td>Columns, drag and drop ordering, filters</td></tr>
+      <tr><td>Sidebar</td><td><code>app/Livewire/ProjectSidebar.php</code></td><td>Project list, ordering, vault</td></tr>
+      <tr><td>Task editing</td><td><code>app/Livewire/TaskDetails.php</code>, <code>CreateTaskModal.php</code></td><td>Task CRUD, attachments, invitations</td></tr>
+      <tr><td>Home</td><td><code>app/Livewire/Home/*</code>, <code>app/Actions/Home/*</code></td><td>Dashboard widgets and period resolution</td></tr>
+      <tr><td>Invitations</td><td><code>app/Actions/Tasks/*</code>, <code>InvitationController</code></td><td>Invite, respond, resolve pending invitations</td></tr>
+      <tr><td>Description safety</td><td><code>app/Actions/Tasks/SanitizeTaskDescription.php</code></td><td>Sanitises rich text before save</td></tr>
+      <tr><td>API</td><td><code>app/Http/Controllers/Api/*</code>, <code>routes/api.php</code></td><td>Versioned REST endpoints</td></tr>
+      <tr><td>Admin</td><td><code>app/Filament/**</code></td><td>Back-office resources</td></tr>
+      <tr><td>Auth</td><td><code>app/Actions/Fortify/*</code>, <code>FortifyServiceProvider</code></td><td>Registration, password rules, reset</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Routes</h3>
+  <table>
+    <thead><tr><th>Route</th><th>Component / handler</th><th>Access</th></tr></thead>
+    <tbody>
+      <tr><td><code>/</code> (with optional <code>ar</code> locale)</td><td>LandingPage</td><td>Guests</td></tr>
+      <tr><td><code>/home</code></td><td>HomePage</td><td>Auth + verified</td></tr>
+      <tr><td><code>/dashboard</code>, <code>/kanban</code>, <code>/projects/{projectId}</code></td><td>KanbanBoard</td><td>Auth + verified</td></tr>
+      <tr><td><code>/settings/*</code></td><td>Profile, Password, Appearance, TwoFactor</td><td>Auth</td></tr>
+      <tr><td><code>/invitations/{token}</code></td><td>InvitationController</td><td>Public (token)</td></tr>
+      <tr><td><code>/admin</code></td><td>Filament AdminPanelProvider</td><td>Users with <code>is_admin</code></td></tr>
+      <tr><td><code>/api/v1/...</code></td><td>Api controllers</td><td>API key</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="data-model">
+  <h2>5. Data Model</h2>
+  <div class="flow">
+    <div class="node"><strong>users</strong><small>api_key, api_key_hash, is_admin, two-factor columns, profile_photo</small></div>
+    <span class="arrow">1 → N</span>
+    <div class="node"><strong>projects</strong><small>user_id, title, icon, color, priority, sort_order, archived_at, soft deletes</small></div>
+    <span class="arrow">1 → N</span>
+    <div class="node"><strong>tasks</strong><small>project_id, assigned_to, status, priority, sort_order, due_date, effort_score, soft deletes</small></div>
+  </div>
+  <table>
+    <thead><tr><th>Table</th><th>Purpose</th><th>Key columns and constraints</th></tr></thead>
+    <tbody>
+      <tr><td><code>users</code></td><td>Accounts, admin flag, API credentials</td><td><code>api_key</code> (encrypted), <code>api_key_hash</code> (SHA-256, unique), <code>api_key_generated_at</code></td></tr>
+      <tr><td><code>projects</code></td><td>Containers for tasks</td><td>Index <code>(user_id, sort_order)</code>, index <code>archived_at</code>, soft deletes</td></tr>
+      <tr><td><code>tasks</code></td><td>Units of work</td><td>Index <code>(project_id, status, sort_order)</code>, <code>(assigned_to, status)</code>, <code>due_date</code>; soft deletes</td></tr>
+      <tr><td><code>task_user</code></td><td>Collaborators on a task</td><td>Unique <code>(task_id, user_id)</code>, <code>role</code> default <code>collaborator</code></td></tr>
+      <tr><td><code>task_invitations</code></td><td>Email invitations to tasks</td><td>Unique <code>token</code>, unique <code>(task_id, email)</code>, <code>accepted_at</code>, <code>expires_at</code>; declined state added later</td></tr>
+      <tr><td><code>attachments</code></td><td>Polymorphic files on projects or tasks</td><td><code>attachable_type</code>, <code>attachable_id</code>, <code>file_path</code>, <code>file_name</code>, <code>file_size</code></td></tr>
+      <tr><td><code>notifications</code></td><td>Laravel database notifications</td><td>UUID primary key, morph notifiable, <code>read_at</code></td></tr>
+      <tr><td><code>cache</code>, <code>jobs</code></td><td>Framework support tables</td><td>Standard Laravel</td></tr>
+    </tbody>
+  </table>
+  <div class="note">Note: the readme's data model section still lists <code>attachments</code> as the only polymorphic table and omits the collaboration and invitation tables. This document reflects the migrations in <code>database/migrations/</code>.</div>
+</section>
+
+<section id="workflow">
+  <h2>6. Status &amp; Priority Model</h2>
+  <table>
+    <thead><tr><th>Status</th><th>Label</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><span class="status-dot" style="background:var(--todo)"></span><code>todo</code></td><td>To Do</td><td>Not started</td></tr>
+      <tr><td><span class="status-dot" style="background:var(--accent)"></span><code>doing</code></td><td>In Progress</td><td>Actively worked on</td></tr>
+      <tr><td><span class="status-dot" style="background:var(--warn)"></span><code>review</code></td><td>Review</td><td>Waiting for approval</td></tr>
+      <tr><td><span class="status-dot" style="background:var(--ok)"></span><code>done</code></td><td>Done</td><td>Complete. Excluded from open counts and overdue checks.</td></tr>
+    </tbody>
+  </table>
+  <p><strong>Priority:</strong> <code>low</code>, <code>medium</code> (default), <code>high</code>. High-priority projects show a red glow in the sidebar.</p>
+  <p><strong>Effort:</strong> optional integer 1-10 (<code>effort_score</code>). Used by the effort-load widget and the card's effort points.</p>
+  <p><strong>Ordering:</strong> <code>sort_order</code> on both projects and tasks. Drag and drop writes new values, and the UI updates before the server responds.</p>
+</section>
+
+<section id="api">
+  <h2>7. API Blueprint</h2>
+  <p>Base URL: <code>/api/v1</code>. Authenticate with <code>Authorization: Bearer &lt;key&gt;</code> or <code>X-API-Key: &lt;key&gt;</code>. Missing or invalid keys return <code>401 Unauthenticated.</code></p>
+  <h3>Resources</h3>
+  <table>
+    <thead><tr><th>Method</th><th>Endpoint</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td>GET / POST</td><td><code>/projects</code></td><td>List active projects, create a project</td></tr>
+      <tr><td>GET / PUT / PATCH / DELETE</td><td><code>/projects/{project}</code></td><td>Show, update, delete a project</td></tr>
+      <tr><td>GET / POST</td><td><code>/projects/{project}/tasks</code></td><td>List or create tasks</td></tr>
+      <tr><td>GET / PUT / PATCH / DELETE</td><td><code>/projects/{project}/tasks/{task}</code></td><td>Show, update, delete a task</td></tr>
+    </tbody>
+  </table>
+  <h3>Home widgets</h3>
+  <table>
+    <thead><tr><th>Endpoint</th><th>Returns</th></tr></thead>
+    <tbody>
+      <tr><td><code>home/summary</code></td><td>Counts for the period (<code>open</code>, <code>doing</code>, <code>review</code>, <code>done</code>), <code>overdue</code>, <code>active_projects</code></td></tr>
+      <tr><td><code>home/due-soon</code></td><td>Overdue and due-today tasks, up to 8</td></tr>
+      <tr><td><code>home/upcoming-deadlines</code></td><td>Open tasks due in the next 7 days, up to 8</td></tr>
+      <tr><td><code>home/my-tasks</code></td><td>Open tasks assigned to you, up to 8</td></tr>
+      <tr><td><code>home/project-progress</code></td><td>Up to 6 active projects with progress and status (<code>completed</code>, <code>not_started</code>, <code>at_risk</code>, <code>in_progress</code>)</td></tr>
+      <tr><td><code>home/effort-load</code></td><td>Up to 6 projects ranked by open effort points</td></tr>
+      <tr><td><code>home/recent-activity</code></td><td>Up to 8 most recently updated visible tasks</td></tr>
+      <tr><td><code>home/invitations</code></td><td>Up to 5 pending invitations for your email</td></tr>
+    </tbody>
+  </table>
+  <h3>Validation rules</h3>
+  <table>
+    <thead><tr><th>Entity</th><th>Field</th><th>Rule</th></tr></thead>
+    <tbody>
+      <tr><td>Project</td><td><code>title</code></td><td>Required, 2-100 characters</td></tr>
+      <tr><td>Project</td><td><code>color</code></td><td>Required hex colour, e.g. <code>#3b82f6</code></td></tr>
+      <tr><td>Project</td><td><code>icon</code>, <code>priority</code>, <code>sort_order</code></td><td>Optional, up to 50 characters; <code>low|medium|high</code>; non-negative integer</td></tr>
+      <tr><td>Task</td><td><code>title</code></td><td>Required, 2-255 characters</td></tr>
+      <tr><td>Task</td><td><code>status</code>, <code>priority</code></td><td><code>todo|doing|review|done</code>; <code>low|medium|high</code></td></tr>
+      <tr><td>Task</td><td><code>due_date</code>, <code>effort_score</code>, <code>assigned_to</code></td><td>Optional date; integer 1-10; user ID</td></tr>
+    </tbody>
+  </table>
+  <p>Period parameters (<code>summary</code>, <code>effort-load</code>): <code>period</code> = <code>this_month</code> (default), <code>last_month</code>, or <code>custom</code>. Custom periods need <code>from</code> and <code>to</code> as <code>YYYY-MM-DD</code>; invalid input returns <code>422</code>.</p>
+  <p>Interactive reference is generated by Scramble at <code>/docs/api</code>.</p>
+</section>
+
+<section id="security">
+  <h2>8. Security &amp; Access</h2>
+  <ul>
+    <li><strong>Authorisation:</strong> <code>ProjectPolicy</code> and <code>TaskPolicy</code> guard owner and collaborator actions. Queries use <code>visibleTo()</code> scopes so users never see records they neither own nor collaborate on.</li>
+    <li><strong>API keys:</strong> one key per account. The key is stored encrypted for display and a SHA-256 hash is used for lookup. Keys can be regenerated.</li>
+    <li><strong>Invitations:</strong> 64-character unique tokens, expiry timestamps, and one invitation per task and email pair.</li>
+    <li><strong>Rich text:</strong> task descriptions are sanitised on save by <code>SanitizeTaskDescription</code>.</li>
+    <li><strong>Uploads:</strong> per-file limit of 10 MB, stored as attachments on the owning model.</li>
+    <li><strong>Accounts:</strong> Fortify with optional two-factor authentication and recovery codes; email verification required for app pages.</li>
+    <li><strong>Admin:</strong> Filament access requires <code>is_admin</code>, enforced through <code>User::canAccessPanel()</code>.</li>
+  </ul>
+</section>
+
+<section id="ui">
+  <h2>9. UI/UX Blueprint</h2>
+  <h3>Visual principles</h3>
+  <ul>
+    <li><strong>Glassmorphism and minimalism:</strong> <code>backdrop-blur</code>, subtle borders (<code>border-slate-200/10</code>), soft shadows.</li>
+    <li><strong>Desktop-app feel:</strong> persistent sidebar, slide-over panels, weighted drag animations.</li>
+    <li><strong>Responsive:</strong> mobile-first, tuned for a wide dashboard layout.</li>
+    <li><strong>Theme-aware:</strong> light and dark modes share one saved preference across refreshes.</li>
+  </ul>
+  <h3>Interaction rules</h3>
+  <ul>
+    <li><strong>Optimistic UI:</strong> drag and drop updates the DOM immediately, then syncs with Livewire. The server response reconciles state.</li>
+    <li><strong>SPA navigation:</strong> <code>wire:navigate</code> and <code>@persist</code> keep the sidebar stable between pages.</li>
+    <li><strong>Icons:</strong> Lucide via <code>mallardduck/blade-lucide-icons</code>.</li>
+    <li><strong>Components:</strong> Flux UI first, then Tailwind-styled Blade components in <code>resources/views/components</code>.</li>
+  </ul>
+  <h3>Keyboard shortcuts</h3>
+  <table>
+    <thead><tr><th>Key</th><th>Action</th></tr></thead>
+    <tbody>
+      <tr><td><code>N</code></td><td>New task (requires a selected project)</td></tr>
+      <tr><td><code>P</code></td><td>New project</td></tr>
+      <tr><td><code>Esc</code></td><td>Close modal or slide-over</td></tr>
+      <tr><td><code>⌘K</code> / <code>Ctrl+K</code></td><td>Global search</td></tr>
+      <tr><td>Sidebar arrow</td><td>Collapse or expand the project list</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="design">
+  <h2>10. Design Details &amp; Color Palette</h2>
+  <p>The values below describe the Kanban board. They come from the board layout in <code>resources/views/components/layouts/kanban.blade.php</code>, the board in <code>resources/views/livewire/kanban-board.blade.php</code>, and the column and card partials in <code>resources/views/livewire/partials/</code>. These templates use hard-coded Tailwind classes, not the enum <code>color()</code> methods, so these are the colours users see on the board. The colours of this document page are its own and are not the app palette.</p>
+
+  <h3>Brand and surfaces</h3>
+  <div class="grid">
+    <div class="card"><div class="swatch" style="background:#1392ec"></div><h4>Primary</h4><p><code>#1392ec</code> · In-progress dot, project label, primary button, hover border, glow</p></div>
+    <div class="card"><div class="swatch" style="background:#101a22"></div><h4>Board (dark)</h4><p><code>#101a22</code> · Board and main area background</p></div>
+    <div class="card"><div class="swatch" style="background:#111518"></div><h4>Header (dark)</h4><p><code>#111518</code> · Top header and mobile bottom bar</p></div>
+    <div class="card"><div class="swatch" style="background:#1c2630"></div><h4>Task card (dark)</h4><p><code>#1c2630</code> · Task cards, menus, mobile tab controls</p></div>
+    <div class="card"><div class="swatch" style="background:#283239"></div><h4>Border (dark)</h4><p><code>#283239</code> · Card and header borders, count pills, hover fills</p></div>
+    <div class="card"><div class="swatch" style="background:#ffffff"></div><h4>Board (light)</h4><p><code>#ffffff</code> · Main area and task cards; page frame is <code>slate-100</code> <code>#f1f5f9</code></p></div>
+    <div class="card"><div class="swatch" style="background:#334155"></div><h4>Scrollbar</h4><p><code>#334155</code>, hover <code>#475569</code> (from <code>app.css</code>)</p></div>
+  </div>
+
+  <h3>Text and neutrals</h3>
+  <table>
+    <thead><tr><th>Role</th><th>Light</th><th>Dark</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>Board heading</td><td><code>slate-900</code> <code>#0f172a</code></td><td><code>white</code></td><td><code>kanban-board.blade.php</code></td></tr>
+      <tr><td>Column title</td><td><code>slate-700</code> <code>#334155</code></td><td><code>slate-200</code> <code>#e2e8f0</code></td><td><code>kanban-column.blade.php</code></td></tr>
+      <tr><td>Task title</td><td><code>slate-800</code> <code>#1e293b</code></td><td><code>white</code></td><td><code>task-card.blade.php</code></td></tr>
+      <tr><td>Meta (dates, counts)</td><td><code>slate-500</code> <code>#64748b</code></td><td><code>slate-500</code> <code>#64748b</code></td><td><code>task-card.blade.php</code></td></tr>
+      <tr><td>Column count and icons</td><td><code>slate-600</code> on <code>slate-200</code></td><td><code>slate-400</code> on <code>#283239</code></td><td><code>kanban-column.blade.php</code></td></tr>
+      <tr><td>Overdue</td><td colspan="2"><code>red-400</code> <code>#f87171</code>, the same in both modes</td><td><code>task-card.blade.php</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Column colours</h3>
+  <table>
+    <thead><tr><th>Column</th><th>Dot class</th><th>Hex</th><th>Empty-state icon</th></tr></thead>
+    <tbody>
+      <tr><td>To Do</td><td><code>bg-slate-400</code></td><td><code>#94a3b8</code></td><td><code>circle</code></td></tr>
+      <tr><td>In Progress</td><td><code>bg-[#1392ec]</code> with a glow of <code>rgba(19,146,236,.6)</code></td><td><code>#1392ec</code></td><td><code>circle-dot</code></td></tr>
+      <tr><td>Review</td><td><code>bg-amber-400</code></td><td><code>#fbbf24</code></td><td><code>eye</code></td></tr>
+      <tr><td>Done</td><td><code>bg-emerald-500</code></td><td><code>#10b981</code></td><td><code>circle-check</code></td></tr>
+    </tbody>
+  </table>
+  <p>The Done column is set to 70% opacity and returns to full opacity on hover. Done cards use a grey avatar and a struck-through title.</p>
+
+  <h3>Task card colours</h3>
+  <table>
+    <thead><tr><th>Card state</th><th>Left bar and badge text</th><th>Hex</th><th>Badge tint</th></tr></thead>
+    <tbody>
+      <tr><td>High priority</td><td><code>red-500</code></td><td><code>#ef4444</code></td><td><code>red-500/10</code></td></tr>
+      <tr><td>Medium priority</td><td><code>amber-500</code></td><td><code>#f59e0b</code></td><td><code>amber-500/10</code></td></tr>
+      <tr><td>Low priority</td><td><code>blue-400</code></td><td><code>#60a5fa</code></td><td><code>blue-400/10</code></td></tr>
+      <tr><td>Done</td><td><code>emerald-500</code></td><td><code>#10b981</code></td><td><code>emerald-500/10</code></td></tr>
+    </tbody>
+  </table>
+  <div class="note">The enum colours in <code>Priority.php</code> and <code>TaskStatus.php</code> (rose, amber, emerald; 400 shades) are used on the Home dashboard and in global search. The board uses red, amber, and blue for priority, so the same priority looks different in each place. Pick one mapping before the next design pass. Status and priority also share amber and emerald, so keep the text labels visible and use the column icons as a second cue. The enum review icon is <code>circle-half-stroke</code>, but the board's empty review column uses <code>eye</code>.</div>
+
+  <h3>Effects and states</h3>
+  <table>
+    <thead><tr><th>Effect</th><th>Value</th><th>Used for</th></tr></thead>
+    <tbody>
+      <tr><td>Card hover glow</td><td><code>shadow-glow</code>, <code>0 0 15px -3px rgba(19,146,236,.3)</code></td><td>Task card hover and the drag state (<code>dragClass</code> in <code>kanban-board.blade.php</code>)</td></tr>
+      <tr><td>Card border hover</td><td><code>#1392ec</code> at 50%</td><td>Task card hover</td></tr>
+      <tr><td>Dragging task</td><td>2px outline <code>#1392ec</code>, rotate 2deg, scale 1.02</td><td><code>.sortable-chosen</code> in <code>app.css</code></td></tr>
+      <tr><td>Column drop target</td><td><code>rgba(19,146,236,.05)</code></td><td><code>.kanban-column</code> in <code>app.css</code></td></tr>
+      <tr><td>Blur</td><td><code>backdrop-filter: blur</code></td><td>Mobile bottom bar only. The desktop header is solid.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Typography</h3>
+  <ul>
+    <li><strong>Font:</strong> Cairo with system UI fallbacks (<code>--font-sans</code>). Arabic RTL uses the same family through <code>[dir="rtl"]</code>.</li>
+    <li><strong>Code:</strong> <code>ui-monospace</code>, SFMono, Menlo, Consolas.</li>
+    <li><strong>Icons:</strong> Lucide, rendered by <code>mallardduck/blade-lucide-icons</code>.</li>
+  </ul>
+
+  <h3>Contrast</h3>
+  <p>Ratios below are computed from the hex values against the task card surface: <code>#1c2630</code> in dark mode and <code>#ffffff</code> in light mode. WCAG AA needs 4.5:1 for text.</p>
+  <table>
+    <thead><tr><th>Colour</th><th>Dark card</th><th>Light card</th></tr></thead>
+    <tbody>
+      <tr><td>Meta <code>#64748b</code></td><td>3.2:1 fail for small text</td><td>4.8:1 pass</td></tr>
+      <tr><td>Muted <code>#94a3b8</code> (icons, empty text)</td><td>6.0:1 pass</td><td>2.6:1 fail</td></tr>
+      <tr><td>Primary <code>#1392ec</code></td><td>4.6:1 pass</td><td>3.3:1 fail for small text</td></tr>
+      <tr><td>High priority <code>#ef4444</code></td><td>4.1:1 fail for 10px badge text</td><td>3.8:1 fail for 10px badge text</td></tr>
+      <tr><td>Medium <code>#f59e0b</code></td><td>7.1:1 pass</td><td>2.2:1 fail</td></tr>
+      <tr><td>Low <code>#60a5fa</code></td><td>6.0:1 pass</td><td>2.5:1 fail</td></tr>
+      <tr><td>Done <code>#10b981</code></td><td>6.1:1 pass</td><td>2.5:1 fail</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li><strong>Dark mode:</strong> the high-priority badge fails. Use <code>red-400</code> <code>#f87171</code>, which measures 5.5:1 on the dark card.</li>
+    <li><strong>Dark mode, meta:</strong> the <code>slate-500</code> meta text fails on the dark card at 3.2:1. Use <code>slate-400</code> <code>#94a3b8</code> (6.0:1) instead.</li>
+    <li><strong>Light mode:</strong> the 500 and 400 shades used for badge text fail on white. Use darker text shades, such as the 700 level, and check each one before shipping.</li>
+    <li><strong>Header:</strong> the <code>slate-500</code> shortcut hint on <code>#111518</code> measures 3.9:1, below AA for small text.</li>
+  </ul>
+</section>
+
+<section id="roadmap">
+  <h2>11. Roadmap &amp; Milestones</h2>
+  <table>
+    <thead><tr><th>Milestone</th><th>Scope</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>M1 · Core board</td><td>Projects, tasks, Kanban drag and drop, task details, attachments</td><td><span class="badge b-done">Shipped</span></td></tr>
+      <tr><td>M2 · Accounts &amp; security</td><td>Fortify auth, email verification, two-factor authentication, API keys</td><td><span class="badge b-done">Shipped</span></td></tr>
+      <tr><td>M3 · Collaboration</td><td>Task collaborators, invitations, notifications, invited-user privileges</td><td><span class="badge b-done">Shipped</span></td></tr>
+      <tr><td>M4 · Insights &amp; API</td><td>Home dashboard widgets, global search, <code>/api/v1</code>, Scramble docs</td><td><span class="badge b-done">Shipped</span></td></tr>
+      <tr><td>M5 · Admin &amp; PWA</td><td>Filament admin panel, Arabic RTL, PWA install, service worker</td><td><span class="badge b-done">Shipped</span></td></tr>
+      <tr><td>M6 · Team management</td><td>Teams or workspaces, member roles, shared project ownership</td><td><span class="badge b-next">Next</span></td></tr>
+      <tr><td>M7 · User tasks &amp; project management</td><td>Richer per-user task and project workflows</td><td><span class="badge b-next">Next</span></td></tr>
+    </tbody>
+  </table>
+  <p>The readme's "next update" checklist lists M6 and M7. Items are unchecked in the source.</p>
+
+  <h3>Suggested sequence for M6 and M7</h3>
+  <ol>
+    <li>Design the team and membership schema (<code>teams</code>, <code>team_user</code> with roles) and write migrations.</li>
+    <li>Add policies and scopes so project visibility can come from team membership as well as ownership.</li>
+    <li>Extend the API with team endpoints and update the Scramble docs.</li>
+    <li>Build team management UI (Livewire modal or settings page) and the invitation flow for team members.</li>
+    <li>Add per-user task and project views, building on the assignee and collaborator model.</li>
+    <li>Cover each step with Pest feature tests, following the existing test layout.</li>
+  </ol>
+</section>
+
+<section id="quality">
+  <h2>12. Quality &amp; Delivery</h2>
+  <ul>
+    <li><strong>Tests:</strong> Pest 4 feature tests in <code>tests/Feature</code> cover the admin panel, API, home page, invitations, notifications, auth flows, settings, theming, the PWA, and the landing page. Tests run on in-memory SQLite.</li>
+    <li><strong>CI:</strong> GitHub Actions workflows in <code>.github/workflows/tests.yml</code> and <code>lint.yml</code>.</li>
+    <li><strong>Formatting:</strong> Laravel Pint for PHP.</li>
+    <li><strong>Commits:</strong> small, atomic, testable changes with conventional prefixes such as <code>feat:</code> and <code>fix:</code>.</li>
+    <li><strong>Definition of done:</strong> behaviour is covered by a test, existing tests pass, and the readme and API docs are updated when the behaviour changes.</li>
+  </ul>
+</section>
+
+<section id="config">
+  <h2>13. Setup &amp; Configuration</h2>
+  <h3>Prerequisites</h3>
+  <ul>
+    <li>PHP 8.3+ (per <code>composer.json</code>), Composer, Node.js 18+, npm.</li>
+    <li>MariaDB or MySQL for development, and SQLite in-memory for tests.</li>
+  </ul>
+  <h3>Install and run</h3>
+  <pre>composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate
+php artisan db:seed          # optional sample data
+php artisan storage:link
+npm run build
+php artisan serve</pre>
+  <h3>Development</h3>
+  <pre>composer run dev    # server, queue listener, and Vite together</pre>
+  <h3>Tests</h3>
+  <pre>php artisan test --compact
+php artisan test --compact --filter=TaskInvitationTest</pre>
+  <h3>Key environment settings</h3>
+  <table>
+    <thead><tr><th>Variable</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><code>APP_URL</code></td><td>Must match the deployed root, or Flux assets can 404 in production.</td></tr>
+      <tr><td><code>DB_CONNECTION</code></td><td><code>mariadb</code> or <code>mysql</code> for local and production use.</td></tr>
+      <tr><td><code>SESSION_DRIVER</code>, <code>CACHE_STORE</code></td><td><code>file</code> is the documented default.</td></tr>
+      <tr><td><code>BCRYPT_ROUNDS</code></td><td>10 in the readme.</td></tr>
+    </tbody>
+  </table>
+  <h3>Production checklist</h3>
+  <ul>
+    <li><code>npm run build</code>, then <code>php artisan config:cache</code>, <code>route:cache</code>, and <code>view:cache</code>.</li>
+    <li>Enable OPcache.</li>
+    <li>Forward <code>/flux/*</code> to Laravel in the web server configuration.</li>
+  </ul>
+</section>
+
+<section id="risks">
+  <h2>14. Risks, Decisions &amp; Open Items</h2>
+  <table>
+    <thead><tr><th>Item</th><th>Type</th><th>Detail / proposed action</th></tr></thead>
+    <tbody>
+      <tr><td>Brief vs. code version mismatch</td><td>Decision</td><td><code>context.md</code> targets Laravel 12 and Livewire 3, but <code>composer.json</code> requires Laravel 13 and Livewire 4. This document follows the code. Update the brief or confirm the target versions.</td></tr>
+      <tr><td>Custom CSS</td><td>Decision</td><td>The brief says Tailwind only, but the readme mentions <code>resources/css/app.css</code> for custom styles and animations. Confirm which custom CSS is still needed.</td></tr>
+      <tr><td>Team model scope</td><td>Open</td><td>Team management will change project visibility rules. Agree on role names and whether teams own projects or only share them.</td></tr>
+      <tr><td>Readme drift</td><td>Risk</td><td>The readme's project structure and data model sections are partly outdated (for example, the <code>css/</code> folder and missing collaboration tables). Update it alongside the next release.</td></tr>
+      <tr><td>Attachment storage</td><td>Risk</td><td>Files are stored on the local disk. A move to object storage would need a plan for signed URLs and backups.</td></tr>
+      <tr><td>Invitation delivery</td><td>Risk</td><td>Email relies on the configured mailer. Confirm queue workers run in production so mail is sent.</td></tr>
+      <tr><td>Session storage</td><td>Risk</td><td>File-based sessions and cache are fine for a single server. Multiple app servers need a shared store.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<footer>
+  FluxFlow · Project plan &amp; blueprint · Generated from the repository state on 2026-11-29
+</footer>
+
+</div>
+</body>
+</html>
